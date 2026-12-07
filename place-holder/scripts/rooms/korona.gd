@@ -16,7 +16,7 @@ func _title() -> String:
 
 func _build() -> void:
 	add_rect(Vector2(0, 118), Vector2(512, 44), Color(0.45, 0.3, 0.14), -5)
-	add_door(Rect2(0, 110, 20, 60), JABLON, Vector2(394, 215))
+	add_door(Rect2(0, 110, 20, 60), OVERWORLD, Vector2(915, 215))
 	add_text("zeskok", Vector2(2, 94), 8)
 
 	npc = Node2D.new()
@@ -51,4 +51,4 @@ func _on_talk() -> void:
 	npc.queue_free()
 	DialogueBox.show_text(["* Postać zniknęła. Nie ma na co czekać – zeskakujesz z drzewa!"])
 	await DialogueBox.closed
-	RoomManager.change_room(JABLON, Vector2(394, 215))
+	RoomManager.change_room(OVERWORLD, Vector2(915, 215))

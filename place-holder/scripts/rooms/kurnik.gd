@@ -1,6 +1,6 @@
 extends RoomBase
 # UC_05 - Kurnik. Starting location. Kaczka architekt quacks; when the player
-# comes close she pecks him (-10 HP) and chases him out to the dwór.
+# comes close she pecks him (-10 HP) and chases him out to the overworld (right edge).
 # Leaving through the exit on the left costs nothing.
 
 const DUCK_POS := Vector2(380, 120)
@@ -22,7 +22,7 @@ func _build() -> void:
 	add_rect(Vector2(40, 150), Vector2(120, 80), Color(0.85, 0.75, 0.4), -5)
 	add_rect(Vector2(300, 30), Vector2(160, 60), Color(0.85, 0.75, 0.4), -5)
 
-	add_door(Rect2(0, 100, 20, 60), DWOR, Vector2(80, 175))
+	add_door(Rect2(0, 100, 20, 60), OVERWORLD, Vector2(940, 555))
 	add_text("WYJŚCIE", Vector2(4, 84), 8)
 
 	# Kaczka architekt
@@ -52,4 +52,4 @@ func _on_duck_zone_entered(body: Node2D) -> void:
 	await DialogueBox.closed
 	GameState.damage(PECK_DAMAGE)
 	if not GameState.dead:
-		RoomManager.change_room(DWOR, Vector2(80, 175))
+		RoomManager.change_room(OVERWORLD, Vector2(940, 555))

@@ -1,6 +1,6 @@
 extends WaterRoom
 # UC_12 - Dno jeziora. The player explores the lake floor and finds a skeleton
-# of an animal like himself: he loses 20 HP, is thrown back to the dwór and from
+# of an animal like himself: he loses 20 HP, is thrown back to the pond shore on the overworld and from
 # now on the "sanity" bar is shown (below 20% he starts losing HP).
 
 const SKELETON_POS := Vector2(440, 128)
@@ -18,7 +18,7 @@ func _title() -> String:
 	return "Dno jeziora"
 
 func _build() -> void:
-	add_door(Rect2(0, 100, 20, 56), WODA, Vector2(256, 200))
+	add_door(Rect2(0, 100, 20, 56), OVERWORLD, Vector2(700, 492))
 
 	# rocks to explore around
 	add_solid(Vector2(150, 40), Vector2(40, 30), Color(0.15, 0.2, 0.35))
@@ -46,4 +46,4 @@ func _on_skeleton_touched(body: Node2D) -> void:
 	GameState.damage(SKELETON_DAMAGE)
 	GameState.enable_sanity()
 	if not GameState.dead:
-		RoomManager.change_room(DWOR, Vector2(440, 128))
+		RoomManager.change_room(OVERWORLD, Vector2(700, 492))

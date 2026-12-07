@@ -14,6 +14,7 @@ const KORONA := "res://scenes/rooms/korona.tscn"
 const WODA := "res://scenes/rooms/woda.tscn"
 const DNO := "res://scenes/rooms/dno.tscn"
 const POLANA := "res://scenes/rooms/polana.tscn"
+const OVERWORLD := "res://scenes/rooms/overworld.tscn"  # everything outside the coop (replaces dwor/jablon/woda/polana)
 
 var player: CharacterBody2D
 
@@ -27,6 +28,10 @@ func _player_start() -> Vector2:
 func _title() -> String:
 	return ""
 
+# Big rooms (the overworld) override this; walls and background follow it.
+func _room_size() -> Vector2:
+	return ROOM_SIZE
+
 func _build() -> void:
 	pass
 
@@ -34,7 +39,7 @@ func _build() -> void:
 func _ready() -> void:
 	var bg := ColorRect.new()
 	bg.color = _bg_color()
-	bg.size = ROOM_SIZE
+	bg.size = _room_size()
 	bg.z_index = -10
 	add_child(bg)
 
@@ -50,12 +55,13 @@ func _ready() -> void:
 		_show_title(_title())
 
 func _add_walls() -> void:
+	var s := _room_size()
 	var walls := StaticBody2D.new()
 	add_child(walls)
-	_wall(walls, Vector2(256, -16), Vector2(512, 32))
-	_wall(walls, Vector2(256, 272), Vector2(512, 32))
-	_wall(walls, Vector2(-16, 128), Vector2(32, 256))
-	_wall(walls, Vector2(528, 128), Vector2(32, 256))
+	_wall(walls, Vector2(s.x / 2.0, -16), Vector2(s.x, 32))
+	_wall(walls, Vector2(s.x / 2.0, s.y + 16), Vector2(s.x, 32))
+	_wall(walls, Vector2(-16, s.y / 2.0), Vector2(32, s.y))
+	_wall(walls, Vector2(s.x + 16, s.y / 2.0), Vector2(32, s.y))
 
 func _wall(parent: Node, center: Vector2, size: Vector2) -> void:
 	var shape := CollisionShape2D.new()
@@ -67,7 +73,7 @@ func _wall(parent: Node, center: Vector2, size: Vector2) -> void:
 
 func _show_title(text: String) -> void:
 	var label := add_text(text, Vector2(0, 8), 16)
-	label.size = Vector2(ROOM_SIZE.x, 24)
+	label.size = Vector2(_room_size().x, 24)
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	label.z_index = 90
 	var t := label.create_tween()

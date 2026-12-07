@@ -9,7 +9,7 @@ extends Area2D
 
 var collected := false
 
-static func create(pickup_kind: String, pos: Vector2, color: Color, tongue_only: bool = false, size: float = 12.0) -> Pickup:
+static func create(pickup_kind: String, pos: Vector2, color: Color, tongue_only: bool = false, size: float = 12.0, texture: Texture2D = null) -> Pickup:
 	var pickup := Pickup.new()
 	pickup.kind = pickup_kind
 	pickup.needs_tongue = tongue_only
@@ -21,11 +21,17 @@ static func create(pickup_kind: String, pos: Vector2, color: Color, tongue_only:
 	shape.shape = circle
 	pickup.add_child(shape)
 
-	var visual := ColorRect.new()
-	visual.color = color
-	visual.size = Vector2(size, size)
-	visual.position = Vector2(-size / 2.0, -size / 2.0)
-	pickup.add_child(visual)
+	if texture != null:
+		# a sprite instead of the coloured square (e.g. the blueberries)
+		var sprite := Sprite2D.new()
+		sprite.texture = texture
+		pickup.add_child(sprite)
+	else:
+		var visual := ColorRect.new()
+		visual.color = color
+		visual.size = Vector2(size, size)
+		visual.position = Vector2(-size / 2.0, -size / 2.0)
+		pickup.add_child(visual)
 	return pickup
 
 func _ready() -> void:
