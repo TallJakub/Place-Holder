@@ -11,11 +11,13 @@ extends RoomBase
 #   Polana   light-green clearing at the bottom with the plants     (UC_10)
 #
 # The river is solid: the player can cross it ONLY at the bridge (east branch)
-# and at the ford on the main river (~600, 575). The pond is swimmable.
+# and at the ford on the main river (~600, 595, where the NPC stands). The pond is swimmable.
 
 const MAP_TEXTURE := preload("res://assets/fullmap.png")
 const MAP_SIZE := Vector2(1000, 750)
 const APPLE_TEXTURE := preload("res://assets/japko_pickup.png")
+const NPC_IDLE := preload("res://assets/angrybird.png")
+const NPC_TALK := preload("res://assets/angrybirdmowi.png")
 const BLUEBERRY_TEXTURE := preload("res://assets/borufki_pickup.png")
 
 const SPAWN := Vector2(940, 555)                  # next to the coop exit (right edge)
@@ -23,7 +25,14 @@ const COOP_TALK := Rect2(962, 535, 38, 40)
 const TREE_CLIMB := Rect2(880, 168, 80, 36)
 const DEEP_SPOT := Rect2(682, 420, 36, 28)        # inside the pond (player feet are ~9px below his origin)
 
-const SWIM_SPEED := 100.0
+# NPC standing in the ford (red dot on the sketch)
+const NPC_POS := Vector2(604, 614)
+const NPC_SCALE := 0.4
+const NPC_ZONE := Rect2(556, 566, 96, 92)      # walk in here and he speaks
+const NPC_TALK_FRAME_TIME := 0.15              # beak open / closed while speaking
+const NPC_LINES := ["* W tym miejscu nurt rzeki jest słaby, możesz spokojnie przejść na drugą stronę."]
+
+const SWIM_SPEED := 65.0
 const OXYGEN_DRAIN := 5.0       # per second -> ~20 s of air
 const OXYGEN_REFILL := 40.0     # per second, out of the water
 const SUFFOCATE_DAMAGE := 5     # HP per second at 0 oxygen
@@ -32,12 +41,16 @@ const PROMPT_DELAY := 1.0       # seconds in water before the R prompt shows
 var camera: Camera2D
 var water_overlaps := 0
 var swimming := false
-var walk_speed := 150.0
+var walk_speed := 100.0
 var oxygen := 100.0
 var suffocate_timer := 0.0
 var swim_time := 0.0
 var prompt_visible := false
 var prompt_tween: Tween
+
+var npc: Sprite2D
+var npc_tween: Tween
+var npc_zone_active := false
 
 var current_zone := ""
 var banner: Label
@@ -47,6 +60,9 @@ var oxygen_root: Control
 var bar_fill: ColorRect
 var bar_label: Label
 var r_prompt: Label
+
+func _music_context() -> String:
+	return "outside"
 
 func _room_size() -> Vector2:
 	return MAP_SIZE
@@ -69,6 +85,7 @@ func _build() -> void:
 	_build_tree()
 	_build_water()
 	_build_clearing()
+	_build_river_npc()
 	_build_zones()
 
 func _ready() -> void:
@@ -134,6 +151,43 @@ func _build_water() -> void:
 	# deep spot in the pond -> lake floor (UC_12)
 	add_text("Głębiny ▼", Vector2(672, 386), 8)
 	add_door(DEEP_SPOT, DNO, Vector2(56, 128), Color(0, 0, 0, 0))
+
+func _build_river_npc() -> void:
+	npc = Sprite2D.new()
+	npc.texture = NPC_IDLE
+	npc.position = NPC_POS
+	npc.scale = Vector2(NPC_SCALE, NPC_SCALE)
+	npc.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	add_child(npc)
+	add_solid(NPC_POS + Vector2(-16, -8), Vector2(32, 22))   # he stands in the shallows
+	var zone := add_area(NPC_ZONE)
+	zone.body_entered.connect(_on_npc_zone_entered)
+	zone.body_exited.connect(_on_npc_zone_exited)
+
+func _on_npc_zone_entered(body: Node2D) -> void:
+	if not body.is_in_group("player") or npc_zone_active:
+		return
+	npc_zone_active = true   # speaks again only after the player left and came back
+	_set_npc_talking(true)
+	DialogueBox.show_text(NPC_LINES)
+	await DialogueBox.closed
+	_set_npc_talking(false)
+
+func _on_npc_zone_exited(body: Node2D) -> void:
+	if body.is_in_group("player"):
+		npc_zone_active = false
+
+func _set_npc_talking(talking: bool) -> void:
+	if npc_tween:
+		npc_tween.kill()
+		npc_tween = null
+	npc.texture = NPC_IDLE
+	if talking:
+		npc_tween = create_tween().set_loops()
+		npc_tween.tween_callback(npc.set_texture.bind(NPC_TALK))
+		npc_tween.tween_interval(NPC_TALK_FRAME_TIME)
+		npc_tween.tween_callback(npc.set_texture.bind(NPC_IDLE))
+		npc_tween.tween_interval(NPC_TALK_FRAME_TIME)
 
 func _build_clearing() -> void:
 	# plants are not labelled on purpose (see polana.gd / Pickup)

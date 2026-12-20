@@ -2,6 +2,7 @@ extends Control
 # UC_01 - Menu: Graj / Ustawienia / Autorzy / Wyjdź
 
 func _ready() -> void:
+	Music.play_context("menu")
 	size = Vector2(512, 256)
 
 	var bg := ColorRect.new()
