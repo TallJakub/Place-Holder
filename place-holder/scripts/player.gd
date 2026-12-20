@@ -1,6 +1,6 @@
 extends CharacterBody2D
 
-@export var speed: float = 150.0
+@export var speed: float = 100.0
 @export var attack_damage: int = 1
 
 var facing := Vector2.DOWN

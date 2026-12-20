@@ -17,6 +17,9 @@ func _player_start() -> Vector2:
 func _title() -> String:
 	return "Dno jeziora"
 
+func _music_context() -> String:
+	return "deep"
+
 func _build() -> void:
 	add_door(Rect2(0, 100, 20, 56), OVERWORLD, Vector2(700, 492))
 

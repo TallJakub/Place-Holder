@@ -20,7 +20,7 @@ var r_prompt: Label
 
 func _ready() -> void:
 	super()
-	player.set("speed", 100.0)  # swimming is slower
+	player.set("speed", 65.0)  # swimming is slower
 	_build_oxygen_ui()
 	if not GameState.gills:
 		_show_r_prompt()

@@ -14,6 +14,9 @@ func _player_start() -> Vector2:
 func _title() -> String:
 	return "Korona jabłoni"
 
+func _music_context() -> String:
+	return "deep"
+
 func _build() -> void:
 	add_rect(Vector2(0, 118), Vector2(512, 44), Color(0.45, 0.3, 0.14), -5)
 	add_door(Rect2(0, 110, 20, 60), OVERWORLD, Vector2(915, 215))

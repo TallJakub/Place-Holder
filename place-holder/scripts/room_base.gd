@@ -28,6 +28,10 @@ func _player_start() -> Vector2:
 func _title() -> String:
 	return ""
 
+# Which background music context this room uses (see music.gd). "" = leave as is.
+func _music_context() -> String:
+	return ""
+
 # Big rooms (the overworld) override this; walls and background follow it.
 func _room_size() -> Vector2:
 	return ROOM_SIZE
@@ -45,6 +49,8 @@ func _ready() -> void:
 
 	_add_walls()
 	_build()
+	if _music_context() != "":
+		Music.play_context(_music_context())
 
 	player = PLAYER_SCENE.instantiate() as CharacterBody2D
 	player.position = _player_start()
