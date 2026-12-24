@@ -8,6 +8,7 @@ extends AudioStreamPlayer
 #   coop     tuffmuzyczka     the coop; restarts every time the game (re)starts
 #   outside  FoundInTheWorld  the overworld
 #   deep     LostInTheWorld   apple-tree crown and the lake floor
+#   silent   (nothing)        the cutscene
 #
 # When a song ends the next one in ORDER takes over (the menu just repeats its
 # song). Leaving a context remembers where its song was, so coming back to it
@@ -26,6 +27,7 @@ const CONTEXT_SONG := {
 	"outside": "found",
 	"deep": "lost",
 }
+const SILENT := "silent"                 # no music at all (the cutscene)
 const RESTART_CONTEXTS := ["coop"]    # always start the song from the beginning
 const REPEAT_CONTEXTS := ["menu"]     # repeat the same song when it ends
 
@@ -35,11 +37,19 @@ var positions := {}     # song -> seconds, where it was when we left it
 var cache := {}         # song -> loaded AudioStreamWAV
 
 func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS   # the music keeps playing in the pause menu
 	bus = &"Music"  # bus is created by the Settings autoload (volume slider, UC_03)
 	finished.connect(_on_finished)
 	play_context("menu")
 
 func play_context(new_context: String) -> void:
+	if new_context == SILENT:
+		if playing and track != "":
+			positions[track] = 0.0   # the next time this song starts from the beginning
+		stop()
+		track = ""
+		context = SILENT
+		return
 	if not CONTEXT_SONG.has(new_context):
 		push_warning("Music: unknown context '%s'" % new_context)
 		return

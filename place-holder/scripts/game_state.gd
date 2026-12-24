@@ -180,6 +180,8 @@ func heal(amount: int) -> void:
 	_update_bar()
 
 # New game from the menu: forget all progress.
+var river_npc_talked := false   # the NPC at the ford speaks only once per game
+
 func reset() -> void:
 	if prompt_tween:
 		prompt_tween.kill()
@@ -189,6 +191,7 @@ func reset() -> void:
 	hp = max_hp
 	tongue_learned = false
 	gills = false
+	river_npc_talked = false
 	apples_collected = 0
 	sanity = 100.0
 	sanity_enabled = false

@@ -70,7 +70,7 @@ func _build_oxygen_ui() -> void:
 	ui_layer.add_child(r_prompt)
 
 func _show_r_prompt() -> void:
-	await get_tree().create_timer(PROMPT_DELAY).timeout
+	await get_tree().create_timer(PROMPT_DELAY, false).timeout
 	if GameState.gills:
 		return
 	prompt_visible = true

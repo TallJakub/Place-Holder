@@ -8,6 +8,33 @@ var attacking := false
 var invulnerable := false
 var knockback := Vector2.ZERO
 
+# Walking animation. Frame 1 of each set is the standing pose.
+#   SIDE_FRAMES  7 frames drawn facing LEFT (mirrored when walking right)
+#   DOWN_FRAMES  6 frames, seen from the front
+#   UP_FRAMES    6 frames, seen from behind
+# The front/back frames are drawn bigger on the canvas, so they use a smaller scale.
+const SIDE_FRAMES := [
+	preload("res://assets/hero/side_1.png"), preload("res://assets/hero/side_2.png"),
+	preload("res://assets/hero/side_3.png"), preload("res://assets/hero/side_4.png"),
+	preload("res://assets/hero/side_5.png"), preload("res://assets/hero/side_6.png"),
+	preload("res://assets/hero/side_7.png"),
+]
+const DOWN_FRAMES := [
+	preload("res://assets/hero/down_1.png"), preload("res://assets/hero/down_2.png"),
+	preload("res://assets/hero/down_3.png"), preload("res://assets/hero/down_4.png"),
+	preload("res://assets/hero/down_5.png"), preload("res://assets/hero/down_6.png"),
+]
+const UP_FRAMES := [
+	preload("res://assets/hero/up_1.png"), preload("res://assets/hero/up_2.png"),
+	preload("res://assets/hero/up_3.png"), preload("res://assets/hero/up_4.png"),
+	preload("res://assets/hero/up_5.png"), preload("res://assets/hero/up_6.png"),
+]
+const SIDE_SCALE := 0.4
+const VERTICAL_SCALE := 0.36
+const WALK_FPS := 10.0         # frames per second at speed 100 (faster when hasted)
+const WALK_REFERENCE_SPEED := 100.0
+var walk_time := 0.0
+
 # Temporary power-up (fruit) state
 var speed_mult := 1.0
 var bonus_damage := 0
@@ -36,6 +63,8 @@ var phantoms: Array = []
 
 func _ready() -> void:
 	add_to_group("player")
+	sprite.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR   # smooth 128px art shown at ~40px
+	show_idle()
 	if RoomManager.has_spawn:
 		global_position = RoomManager.spawn_position
 	_setup_hitbox()
@@ -64,6 +93,7 @@ func _setup_hitbox() -> void:
 
 func _physics_process(delta: float) -> void:
 	if GameState.dead or DialogueBox.is_open or RoomManager.transitioning:
+		show_idle()
 		return
 	var direction := Input.get_vector("ui_left", "ui_right", "ui_up", "ui_down")
 	if direction != Vector2.ZERO:
@@ -74,6 +104,31 @@ func _physics_process(delta: float) -> void:
 	velocity = direction * speed * speed_mult * effect_speed + knockback
 	knockback = knockback.move_toward(Vector2.ZERO, 700.0 * delta)
 	move_and_slide()
+	_animate_walk(direction, delta)
+
+# The frame set for the way the hero is facing.
+func _frames() -> Array:
+	if facing.x != 0.0:
+		return SIDE_FRAMES
+	return DOWN_FRAMES if facing.y > 0.0 else UP_FRAMES
+
+func _apply_frame(index: int) -> void:
+	var frames := _frames()
+	sprite.texture = frames[index % frames.size()]
+	sprite.scale = Vector2.ONE * (SIDE_SCALE if facing.x != 0.0 else VERTICAL_SCALE)
+	sprite.flip_h = facing.x > 0.0   # the side art faces left
+
+# Standing pose (also used while a dialogue or a cutscene holds the player).
+func show_idle() -> void:
+	walk_time = 0.0
+	_apply_frame(0)
+
+func _animate_walk(direction: Vector2, delta: float) -> void:
+	if direction == Vector2.ZERO or get_real_velocity().length() < 1.0:
+		show_idle()   # not moving, or pushing against a wall
+		return
+	walk_time += delta * WALK_FPS * speed * speed_mult * effect_speed / WALK_REFERENCE_SPEED
+	_apply_frame(1 + int(walk_time))
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("attack") and not attacking \

@@ -22,6 +22,7 @@ DialogueBox="*uid://di0jjkff5pt5h"
 RoomManager="*uid://cmj563bywu1it"
 Music="*uid://bvdaqgedk6411"
 GameState="*uid://bo4k423r2cunw"
+PauseMenu="*res://scripts/ui/pause_menu.gd"
 
 [display]
 
