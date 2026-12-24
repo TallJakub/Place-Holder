@@ -96,6 +96,8 @@ func _on_duck_zone_entered(body: Node2D) -> void:
 
 func _expel(player_body: Node2D) -> void:
 	# freeze the player for the cutscene
+	if player_body.has_method("show_idle"):
+		player_body.call("show_idle")
 	player_body.set_physics_process(false)
 	player_body.set_process_unhandled_input(false)
 	quack_tween.kill()
@@ -106,9 +108,9 @@ func _expel(player_body: Node2D) -> void:
 	_stop_frames()
 	duck.flip_h = false
 	duck.texture = TURN_FRAME
-	await get_tree().create_timer(TURN_TIME).timeout
+	await get_tree().create_timer(TURN_TIME, false).timeout
 	duck.texture = ANGRY_FRAME
-	await get_tree().create_timer(TURN_TIME).timeout
+	await get_tree().create_timer(TURN_TIME, false).timeout
 
 	DialogueBox.show_text(["* KWAAAA!"])
 	await DialogueBox.closed

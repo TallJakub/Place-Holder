@@ -27,7 +27,7 @@ const DEEP_SPOT := Rect2(682, 420, 36, 28)        # inside the pond (player feet
 
 # NPC standing in the ford (red dot on the sketch)
 const NPC_POS := Vector2(604, 614)
-const NPC_SCALE := 0.4
+const NPC_SCALE := 0.28
 const NPC_ZONE := Rect2(556, 566, 96, 92)      # walk in here and he speaks
 const NPC_TALK_FRAME_TIME := 0.15              # beak open / closed while speaking
 const NPC_LINES := ["* W tym miejscu nurt rzeki jest słaby, możesz spokojnie przejść na drugą stronę."]
@@ -124,10 +124,10 @@ func _build_tree() -> void:
 
 	# apples on the branches (tongue only)
 	for pos in [Vector2(905, 125), Vector2(845, 95), Vector2(965, 100)]:
-		add_child(Pickup.create("apple", pos, Color(0.9, 0.1, 0.1), true, 14.0, APPLE_TEXTURE))
+		add_child(Pickup.create("apple", pos, Color(0.9, 0.1, 0.1), true, 10.0, APPLE_TEXTURE))
 	# apples on the ground
 	for pos in [Vector2(790, 175), Vector2(850, 215), Vector2(955, 210)]:
-		add_child(Pickup.create("apple", pos, Color(0.9, 0.15, 0.15), false, 14.0, APPLE_TEXTURE))
+		add_child(Pickup.create("apple", pos, Color(0.9, 0.15, 0.15), false, 10.0, APPLE_TEXTURE))
 
 func _on_climb() -> void:
 	DialogueBox.show_text(["* Wspinasz się na jabłoń..."])
@@ -159,19 +159,20 @@ func _build_river_npc() -> void:
 	npc.scale = Vector2(NPC_SCALE, NPC_SCALE)
 	npc.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	add_child(npc)
-	add_solid(NPC_POS + Vector2(-16, -8), Vector2(32, 22))   # he stands in the shallows
+	add_solid(NPC_POS + Vector2(-11, -6), Vector2(22, 15))   # he stands in the shallows
 	var zone := add_area(NPC_ZONE)
 	zone.body_entered.connect(_on_npc_zone_entered)
 	zone.body_exited.connect(_on_npc_zone_exited)
 
 func _on_npc_zone_entered(body: Node2D) -> void:
-	if not body.is_in_group("player") or npc_zone_active:
+	if not body.is_in_group("player") or npc_zone_active or GameState.river_npc_talked:
 		return
-	npc_zone_active = true   # speaks again only after the player left and came back
+	npc_zone_active = true
 	_set_npc_talking(true)
 	DialogueBox.show_text(NPC_LINES)
 	await DialogueBox.closed
 	_set_npc_talking(false)
+	GameState.river_npc_talked = true   # never opens again (also after leaving the map and coming back)
 
 func _on_npc_zone_exited(body: Node2D) -> void:
 	if body.is_in_group("player"):

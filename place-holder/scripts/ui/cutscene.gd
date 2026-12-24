@@ -16,6 +16,7 @@ var tween: Tween
 var finished := false
 
 func _ready() -> void:
+	Music.play_context("silent")   # no music during the cutscene
 	size = Vector2(512, 256)
 
 	var bg := ColorRect.new()
